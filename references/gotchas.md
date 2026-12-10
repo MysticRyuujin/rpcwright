@@ -204,3 +204,17 @@ Fix the environment: install the runtime at the path that its distribution
 profile attaches to, or use a container engine whose default profile allows
 the stacked peer. Do not report a client bug until the crash reproduces with
 the plain `docker-default` label.
+
+## 16. A reference-client update changes default gas in many fixtures
+
+Symptom: after a geth pin bump, many `eth_simulateV1` fixtures change their
+transaction `gas`, hashes, and state roots, or validation-mode cases fail to
+fill with "insufficient funds for gas * price". Other clients then fail those
+fixtures in Hive.
+
+Cause: the default RPC gas cap of the reference client changed, and the
+fixtures depended on it. Pin the cap in the generator and in every Hive
+wrapper through `HIVE_RPC_GAS_CAP`; do not record a client's default. For
+a validation-mode case that omits `gas`, give the sender enough balance for
+the block gas limit at the case's fee. See [hive.md](hive.md) and
+[testgen.md](testgen.md).

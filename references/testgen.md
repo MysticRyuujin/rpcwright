@@ -80,6 +80,16 @@ the generator, reference client, and launch configuration. Record these inputs
 and inspect output differences. `SpecOnly` cases can vary by client or configuration;
 do not classify every changed byte as a regression.
 
+The RPC gas cap is part of the launch configuration. When a request omits
+`gas`, `eth_simulateV1` gives a call min(remaining block gas, remaining
+request budget), where the budget is the cap; `eth_estimateGas` searches up to
+the smaller of the block gas limit and the cap. `eth_call`,
+`eth_createAccessList` and `debug_traceCall` use the cap in some clients and
+min(cap, block gas limit) in others. `rpctestgen` sets one cap above the block
+gas limit and passes it to Hive (see [hive.md](hive.md)). A case whose result
+depends on the gas allowance, for example one that reads `GAS`, records the
+gas of a trace, or compares a balance with gas × price, must set `gas`.
+
 **Caveat — a fixture is only as correct as the client that generated it.** `make
 fill` records whatever the reference client (go-ethereum) returns, so a geth bug
 becomes the fixture's "expected" value and then every other client is graded

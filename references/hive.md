@@ -219,6 +219,27 @@ reads the variable: `grep -l HIVE_TARGET_GAS_LIMIT -r clients/`. A client that
 the command does not list (nimbus-el at the inspected revision) is not pinned.
 Gas-limit-only divergence ⇒ check this mapping before the client.
 
+**`HIVE_RPC_GAS_CAP`** carries the RPC gas cap of the reference client.
+`rpctestgen` starts geth with `--rpc.gascap` and writes the same value into
+`tests/forkenv.json`, so each client whose wrapper maps it runs with the cap
+that recorded the fixtures (nimbus-el and ethereumjs do not map it). The cap must stay above the test chain's block gas limit; then the
+default gas of `eth_simulateV1` and the upper bound of `eth_estimateGas` follow
+the block, not a client's default cap. The wrappers map it as follows; confirm
+in the target revision:
+
+| Client | Option |
+| --- | --- |
+| go-ethereum, Erigon, reth, ethrex | `--rpc.gascap=<n>` (reth rejects 0) |
+| Besu | `--rpc-gas-cap=<n>` |
+| Nethermind | `JsonRpc.GasCap` in `mkconfig.jq` (a number: treat `""` as unset, then `tonumber`) |
+
+Add the flag after the wrapper's `init` and `import` commands, which can reject
+RPC flags (reth does). A wrapper without the mapping runs the client at its own default (often
+50M), and its simulated transactions get a different `gas`. A client that has no
+option for the cap needs a client change before its wrapper can map it. An
+unknown flag stops an older client image, so map it only after the image has
+the option.
+
 ## The `testing_` namespace and state-mutating methods
 
 `testing_buildBlockV1`/`testing_commitBlockV1` live in a **`testing` namespace OFF by

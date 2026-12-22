@@ -65,8 +65,8 @@ Record all input revisions. See [hive.md](hive.md).
 
 Use a negative test in temporary files. For optionality, change the compiled
 parameter back to `required: true` and confirm the omitted-parameter case fails.
-Cases containing `invalid` skip parameter and result validation, so they cannot
-prove parameter-schema enforcement. See [execution-apis.md](execution-apis.md).
+Cases containing `invalid` skip parameter validation, so they cannot prove
+parameter-schema enforcement. Their responses are still checked. See [execution-apis.md](execution-apis.md).
 
 ## 5. `make fill` changes unrelated fixtures
 

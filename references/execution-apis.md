@@ -74,9 +74,15 @@ A method is a full OpenRPC object under `src/<namespace>/<file>.yaml`:
   (or its referenced component). speccheck validates each fixture's `result`
   against this schema, so a too-loose schema lets wrong shapes through and a
   too-strict one rejects valid output.
-- For an error response, speccheck checks the error code instead of the result.
-  The code must be declared for the method or be a standard JSON-RPC code.
-  A case name containing `invalid` skips parameter validation.
+- For an error response, speccheck checks the error code and `error.data`
+  instead of the result. The code must be declared for the method or be a
+  standard JSON-RPC code.
+- `error.data` is allowed only where the method declares a `data` schema for that
+  code, and is then required. This includes the standard codes, and
+  `"data": null` counts as present. Put readable detail in `message`. The Engine
+  API has its own rule. See `src/error-groups/README.md`. Hive applies the version
+  of this check that its simulator's `go.mod` pins.
+- A case name containing `invalid` skips parameter validation.
   Use that convention for deliberately invalid requests, not every error case.
   Hive checks error codes and other retained fields, but redacts error messages
   when both responses contain errors. Add a client assertion when error text matters.
@@ -150,7 +156,7 @@ What speccheck actually checks. It loads fixtures with `tools/iofile` and checks
 messages with `tools/spec` (`check.go`), the same packages that Hive uses.
 
 These rules match
-[execution-apis revision 076c0f1c](https://github.com/ethereum/execution-apis/blob/076c0f1c4923280a700f5f05ef4b0ed237382621/tools/spec/check.go).
+[execution-apis revision 074c220c](https://github.com/ethereum/execution-apis/blob/074c220c6a19b89f5c75642c23a44e036c35a60c/tools/spec/check.go).
 Recheck exclusions when the validator changes.
 
 - The request's params count must be `<=` the method's declared params.
@@ -159,13 +165,21 @@ Recheck exclusions when the validator changes.
   <method>.param[N]`.
 - Each present param value validates against its schema.
 - The result validates against the result schema. An error response gets the
-  error-code check instead.
+  error-code and `error.data` checks instead.
 - Names containing `invalid` skip parameter validation after method lookup.
 - The validation script runs last. speccheck passes the recorded responses as
   both `expected` and `response`, so a comparison script always matches here.
 
 This is why a spec change to `required: false` is load-bearing: it's the only
 thing that lets an omitted-param fixture pass speccheck.
+
+## Run the CI checks
+
+From `$EXECapis`: `make build`, `make test` (speccheck), `make lint` (OpenRPC
+linter), and `make fill`. CI then fails if `git status` shows any change, apart
+from the files that `.github/workflows/test.yaml` excludes. For a change under
+`tools/`, also run `make lint` and `make test` in that directory. A separate
+workflow spell-checks the documents; add new terms to `wordlist.txt`.
 
 ## Prove the spec change matters (negative test)
 
@@ -196,4 +210,4 @@ three clients pass those fixtures in Hive. A change that only the reference
 client (geth) passes is not ready, even when issues for the other clients are
 filed. In the PR, report the Hive result for each client. Name the client fixes
 that the PR needs to reach three passing clients, and open or offer those
-fixes.
+fixes. For the checks before a merge, see [review-and-merge.md](review-and-merge.md).

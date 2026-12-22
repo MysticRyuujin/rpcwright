@@ -85,8 +85,9 @@ The RPC gas cap is part of the launch configuration. When a request omits
 request budget), where the budget is the cap; `eth_estimateGas` searches up to
 the smaller of the block gas limit and the cap. `eth_call`,
 `eth_createAccessList` and `debug_traceCall` use the cap in some clients and
-min(cap, block gas limit) in others. `rpctestgen` sets one cap above the block
-gas limit and passes it to Hive (see [hive.md](hive.md)). A case whose result
+min(cap, block gas limit) in others. With
+ethereum/execution-apis#1073, `rpctestgen` sets one cap above the block gas limit
+and passes it to Hive (see [hive.md](hive.md)). A case whose result
 depends on the gas allowance, for example one that reads `GAS`, records the
 gas of a trace, or compares a balance with gas × price, must set `gas`.
 

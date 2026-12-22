@@ -109,9 +109,9 @@ MysticRyuujin/ethereum-trace-compare `investigations/2026-07-calltracer/`):
 - **reth (revm-inspectors)**: keeps logs on reverted frames.
 - **erigon**: extra `includePrecompiles` config (default true); validates fee
   cap vs base fee in `debug_traceCall` where others don't.
-- **ethrex ≤ v20**: no `debug_trace*` at all in releases (main has
-  callTracer/prestateTracer/opcode; defaults to callTracer when tracer is
-  absent — non-geth; no debug_traceCall/traceBlockByHash).
+- **ethrex ≤ v20**: no `debug_trace*` in releases. In December 2026, main had
+  all four methods with callTracer, prestateTracer, and opcodeTracer. It uses
+  callTracer when `tracer` is absent; geth uses the opcode tracer.
 
 Tracer impl locations per client: geth `eth/tracers/native/call.go`; erigon
 `execution/tracing/tracers/native/call.go` (geth fork); nethermind

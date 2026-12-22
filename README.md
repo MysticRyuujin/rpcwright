@@ -34,12 +34,16 @@ rediscover them the slow way.
   local fixtures, building clients from source, client-files, the `--sim.limit`
   trap, reading results.
 - [`references/clients.md`](references/clients.md): handler locations, registration,
-  build examples, and contribution checks for six clients.
+  build examples, and contribution checks for seven clients.
 - [`references/hivechain.md`](references/hivechain.md): chain generation, fork
   configuration, and special-purpose chains.
 - [`references/tracers.md`](references/tracers.md): named-tracer schemas and validation.
 - [`references/trace-namespace.md`](references/trace-namespace.md): the `trace_*`
   draft spec, decision ledger, and cross-client evidence (work in progress).
+- [`references/review-and-merge.md`](references/review-and-merge.md): PR review,
+  readiness checks, and merge steps.
+- [`references/execution-specs.md`](references/execution-specs.md): how to get a
+  reference result from the execution specs.
 - [`references/gotchas.md`](references/gotchas.md) — the full catalog.
 
 ## Install
@@ -80,7 +84,7 @@ vendors rpcwright at its root also picks it up as plain project instructions.
 
 ## Scope
 
-The skill covers changes and reviews across six execution clients, execution-apis,
+The skill covers changes and reviews across seven execution clients, execution-apis,
 testgen, and Hive. Use only the stages required by the task.
 Confirm paths, toolchain pins, and historical observations against the selected revisions.
 

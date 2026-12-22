@@ -75,6 +75,10 @@ called with input `0x010203040506`) and `accounts.json` senders exist at every
 block, so no tx-mod lookup is needed. Verify the selected client's imported head
 and historical state before interpreting a missing result.
 
+A chain from hivechain with ethereum/hive#1666 activates Petersburg at the
+Constantinople block, and every other fork keeps its block. The table shows a
+chain from before that change.
+
 Do not target a block at or after Constantinople and before Petersburg. Check
 `constantinopleBlock` and `petersburgBlock` in `genesis.json`: a chain with a
 nonzero `-fork-interval` can put the two forks at different blocks. Mainnet

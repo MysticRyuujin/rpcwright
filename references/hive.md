@@ -5,10 +5,8 @@ hive builds Docker images for clients and simulators and runs them together. The
 compares responses. Requires Docker.
 
 The runner guidance below is based on
-[Hive revision 14d57b16](https://github.com/ethereum/hive/tree/14d57b1664cc832381ab12b62033b9f22e047957/simulators/ethereum/rpc-compat).
-That revision gives the spec checker the recorded `<<` line, not the client
-response; see the "Every test" item below. Check the selected revision before
-relying on these features.
+[Hive revision 28abc34d](https://github.com/ethereum/hive/tree/28abc34dfd2a8199560f0faee3a847a411b88ab4/simulators/ethereum/rpc-compat).
+Check the selected revision before relying on these features.
 
 ## Build hive
 
@@ -44,10 +42,11 @@ Inspect the required changes before applying them. Preserve local wrapper edits.
   messages with the `spec` package. Both come from the execution-apis `tools`
   module that the simulator's `go.mod` pins. A change to those packages reaches
   Hive only after that pin moves.
-- **Every test:** a spec checker validates each request and response against the
-  OpenRPC method. Request errors are only logged. Confirm that the runner gives
-  the checker the client response, not the recorded `<<` line. If it gives the
-  recorded line, no client response is schema-checked.
+- **Every test:** a spec checker validates the client response against the
+  OpenRPC method. It does not validate request parameters; speccheck does that.
+  A checkout with ethereum/hive#1613 but without ethereum/hive#1623 checks the
+  recorded `<<` line instead, so it does not schema-check any client response.
+  An older checkout validates the client response only for `speconly` tests.
 - **Ordinary test:** the client response must equal the recorded `<<` response
   (`jsondiff`). Error messages are redacted from the comparison **only** when
   both expected and actual are errors, including nested `error` objects.
@@ -123,8 +122,11 @@ ADD tests /execution-apis/tests
 ADD refs-openrpc.json /execution-apis/refs-openrpc.json
 ```
 
-Run it with `--sim ethereum/rpc-compat-<topic>`. Delete the copy when the task
-ends; an old copy keeps an old Dockerfile and runner.
+Run it with `--sim ethereum/rpc-compat-<topic>`. When the task ends, delete the
+copy that you made, and a client file only if you created it for this task. An
+old copy keeps an old Dockerfile and runner. Before the final report, run
+`find simulators/ethereum -maxdepth 1 -name 'rpc-compat-*'` to list the copies.
+Do not delete files from other work.
 
 Copy the full `tests/` directory. It holds `chain.rlp`, `genesis.json`,
 `forkenv.json`, `headfcu.json`, and the fixtures, and fixtures are valid only
@@ -219,18 +221,24 @@ reads the variable: `grep -l HIVE_TARGET_GAS_LIMIT -r clients/`. A client that
 the command does not list (nimbus-el at the inspected revision) is not pinned.
 Gas-limit-only divergence ⇒ check this mapping before the client.
 
-**`HIVE_RPC_GAS_CAP`** carries the RPC gas cap of the reference client.
-`rpctestgen` starts geth with `--rpc.gascap` and writes the same value into
-`tests/forkenv.json`, so each client whose wrapper maps it runs with the cap
-that recorded the fixtures (nimbus-el and ethereumjs do not map it). The cap must stay above the test chain's block gas limit; then the
-default gas of `eth_simulateV1` and the upper bound of `eth_estimateGas` follow
-the block, not a client's default cap. The wrappers map it as follows; confirm
+**`HIVE_RPC_GAS_CAP`** carries the RPC gas cap of the reference client. It needs
+ethereum/hive#1684 and ethereum/execution-apis#1073. Before you rely on it, check
+that `tests/forkenv.json` has the key and that the wrappers read it
+(`grep -l HIVE_RPC_GAS_CAP -r clients/`). Without them, each client uses its
+wrapper's fixed value or its own default. With both changes, `rpctestgen` starts
+geth with `--rpc.gascap` and writes the same value into `tests/forkenv.json`, so
+each client whose wrapper maps it runs with the cap that recorded the fixtures.
+The cap must stay above the test chain's block gas limit. Then the default gas of
+`eth_simulateV1` and the upper bound of `eth_estimateGas` follow the block and the
+fork rules, not a client's default cap. For example, `eth_estimateGas` stops at
+2^24 (EIP-7825) on an Osaka block. The wrappers map it as follows; confirm
 in the target revision:
 
 | Client | Option |
 | --- | --- |
 | go-ethereum, Erigon, reth, ethrex | `--rpc.gascap=<n>` (reth rejects 0) |
 | Besu | `--rpc-gas-cap=<n>` |
+| Nimbus | `--rpc-gas-cap:<n>` |
 | Nethermind | `JsonRpc.GasCap` in `mkconfig.jq` (a number: treat `""` as unset, then `tonumber`) |
 
 Add the flag after the wrapper's `init` and `import` commands, which can reject
@@ -302,8 +310,8 @@ See [hivechain.md](hivechain.md) for extraction from those logs.
 A `response differs` block shows `-- client` (what the client returned) vs
 `++ test` (the recorded expectation). A `-32602 missing value for required
 argument 1` from a client means that client rejects the omitted param — i.e. it
-hasn't implemented the optional-param behavior (see `clients.md` for a real
-example and fix).
+hasn't implemented the optional-param behavior. See the optional-param column in
+[clients.md](clients.md#per-client-cheat-sheet).
 
 **Break failures down per client** — the same fixture can pass on one, fail on another:
 `jq -r '.testCases|to_entries[]|"\(.value.summaryResult.pass)\t\(.value.name)"' "$F"`.

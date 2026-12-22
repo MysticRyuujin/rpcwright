@@ -5,8 +5,8 @@ alignment, or cross-client evidence. For `debug_trace*` named tracers, read
 [tracers.md](tracers.md). Read [execution-apis.md](execution-apis.md) before a
 schema edit and [hive.md](hive.md) before a Hive run.
 
-**Status: work in progress.** This summary reflects banteg/trace-interop on
-2026-10-12. Decisions, client results, and PR states change often. Read the
+**Status: work in progress.** The decision summary reflects banteg/trace-interop
+on 2026-10-12. The geth and PR #895 facts reflect 2026-12-22. Decisions, client results, and PR states change often. Read the
 current repository before you cite a status, a verdict, or a client position.
 
 ## Where the work lives
@@ -14,10 +14,10 @@ current repository before you cite a status, a verdict, or a client position.
 | Item | Location |
 | --- | --- |
 | Evidence, decisions, reports | https://github.com/banteg/trace-interop |
-| Draft spec PR | execution-apis [#895](https://github.com/ethereum/execution-apis/pull/895) (draft) |
+| Draft spec PR | execution-apis [#895](https://github.com/ethereum/execution-apis/pull/895) (open, ready for review) |
 | Draft spec source | `banteg/execution-apis` branch `feat/trace`; trace-interop pins a commit in `spec.lock.json` |
 | Standardization discussion | execution-apis [#890](https://github.com/ethereum/execution-apis/issues/890) |
-| Candidate geth implementation | `banteg/go-ethereum` branch `feat/trace`; go-ethereum [#35791](https://github.com/ethereum/go-ethereum/pull/35791) |
+| geth implementation | `internal/traceapi` in upstream go-ethereum, from [#35791](https://github.com/ethereum/go-ethereum/pull/35791) (merged 2026-12-03) |
 | Client fix queue | `docs/client-fixes.md`, generated from `decisions/fixes.json` |
 
 Scope: all nine methods (`trace_call`, `trace_callMany`, `trace_rawTransaction`,
@@ -26,10 +26,9 @@ Scope: all nine methods (`trace_call`, `trace_callMany`, `trace_rawTransaction`,
 call trace (`trace`), `stateDiff`, and `vmTrace`.
 
 Measured clients: Besu, Erigon, Nethermind, and Reth (release and development
-builds), the geth fork, and Anvil. Upstream geth has no `trace_*` namespace. The
-geth fork is a candidate implementation. It is not a client vote, and it is not
-upstream geth support. Anvil is reported, but it does not count toward
-harmonization.
+builds), geth, and Anvil. Older evidence measured a geth fork, before the
+namespace merged upstream. Do not present fork results as upstream geth results.
+Anvil is reported, but it does not count toward harmonization.
 
 ## How the repository is organized
 
@@ -64,7 +63,7 @@ uv run python scripts/build_reports.py
 scripts/check.sh                 # the full CI check
 ```
 
-Run the current matrix (latest releases, development images, geth fork head):
+Run the current matrix:
 
 ```sh
 uv run python scripts/run_matrix.py --output runs/current-matrix
@@ -132,15 +131,13 @@ When a rule is agreed:
 
 1. Add or adapt a small case on the upstream hivechain chain. Start with one
    ordinary transaction and one discriminating edge case.
-2. Generate fixtures through the normal path ([testgen.md](testgen.md)). The
-   normal path uses upstream geth, which has no `trace_*` methods. A fill with
-   the geth fork or a hand-written `.io` file needs an explicit maintainer
-   exception. State which path you used.
+2. Generate fixtures through the normal path ([testgen.md](testgen.md)). The geth
+   that `tools/go.mod` pins must contain go-ethereum#35791. PR #895 adds the
+   generators and the fixtures.
 3. Replay through Hive `rpc-compat` on exact client commits ([hive.md](hive.md)).
 
-PR #895 and callTracer PR #855 both change recursive-schema tooling. Check the
-current state of both before you split upstream patches. See
-[tracers.md](tracers.md) for the `$id` self-reference pattern.
+See [tracers.md](tracers.md) for the `$id` self-reference pattern that recursive
+schemas need.
 
 ## Gotchas
 

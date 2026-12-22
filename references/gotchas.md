@@ -65,8 +65,8 @@ Record all input revisions. See [hive.md](hive.md).
 
 Use a negative test in temporary files. For optionality, change the compiled
 parameter back to `required: true` and confirm the omitted-parameter case fails.
-Cases containing `invalid` skip parameter and result validation, so they cannot
-prove parameter-schema enforcement. See [execution-apis.md](execution-apis.md).
+Cases containing `invalid` skip parameter validation, so they cannot prove
+parameter-schema enforcement. Their responses are still checked. See [execution-apis.md](execution-apis.md).
 
 ## 5. `make fill` changes unrelated fixtures
 
@@ -110,8 +110,9 @@ Read the checkout's toolchain pins and inspect the test summary.
 ## 10b. A signature change breaks callers or misses overrides
 
 Search the whole repository for the method before editing. Update interfaces,
-implementations, callers, tests, and overrides as needed. Erigon's `rpc/contracts`
-and `rpc/mcp` are examples of internal consumers. Nethermind client variants can
+implementations, callers, tests, and overrides as needed. Some consumers
+compile after the change and then fail at run time. For the Erigon examples, see
+[clients.md](clients.md#erigon--go). Nethermind client variants can
 override `EthRpcModule` methods. Verify these paths in the target revision.
 
 ## 10c. Besu error text differs from the exception detail

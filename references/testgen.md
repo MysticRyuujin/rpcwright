@@ -40,7 +40,8 @@ binary from whatever the module resolves, starts it on the fixed chain, runs
 every test case, and writes `../tests/<method>/<case>.io`.
 
 `rpctestgen` flags: `--bin <client>` `--chain <dir>` `--out <dir>`
-`--tests <regex>` (generate only matching cases) `--client <type>`.
+`--tests <regex>` (generate only the methods whose name matches; it does not
+match case names) `--client <type>`.
 
 ## Generate fixtures with YOUR modified client
 
@@ -70,6 +71,8 @@ make fill              # now builds YOUR geth and records its responses
   Remove only drift introduced by this fill. Preserve pre-existing edits.
   Restore a whole directory only when it was clean before the fill.
 
+- A fill does not delete files. When you rename or remove a case, delete its
+  `.io` file. Otherwise speccheck and Hive still run it.
 - To regenerate just your method and avoid touching others, filter:
   `./tools/rpctestgen --bin ./tools/geth -chain ./tools/chain --out ./tests --tests 'eth_getStorageValues'`
 
@@ -83,10 +86,12 @@ do not classify every changed byte as a regression.
 The RPC gas cap is part of the launch configuration. When a request omits
 `gas`, `eth_simulateV1` gives a call min(remaining block gas, remaining
 request budget), where the budget is the cap; `eth_estimateGas` searches up to
-the smaller of the block gas limit and the cap. `eth_call`,
+the smallest of the block gas limit, the cap, and the transaction gas cap
+(2^24, EIP-7825) where the fork applies it. `eth_call`,
 `eth_createAccessList` and `debug_traceCall` use the cap in some clients and
-min(cap, block gas limit) in others. `rpctestgen` sets one cap above the block
-gas limit and passes it to Hive (see [hive.md](hive.md)). A case whose result
+min(cap, block gas limit) in others. With
+ethereum/execution-apis#1073, `rpctestgen` sets one cap above the block gas limit
+and passes it to Hive (see [hive.md](hive.md)). A case whose result
 depends on the gas allowance, for example one that reads `GAS`, records the
 gas of a trace, or compares a balance with gas × price, must set `gas`.
 

@@ -71,6 +71,8 @@ build overrides. Use an isolated checkout when cleanup would otherwise be ambigu
 | Change the chain or test behavior before a fork | [hivechain.md](references/hivechain.md) |
 | Standardize named-tracer output | [tracers.md](references/tracers.md), then the spec and fixture references |
 | Align or spec Parity-style `trace_*` methods | [trace-namespace.md](references/trace-namespace.md) |
+| Review a PR, report readiness, or merge | [review-and-merge.md](references/review-and-merge.md) |
+| Get a reference result from the execution specs | [execution-specs.md](references/execution-specs.md) |
 | Investigate a specific failure | Search [gotchas.md](references/gotchas.md) for the symptom |
 | Survey raw client behavior | [hive.md](references/hive.md#survey-raw-client-behavior-no-expected-value-needed) |
 | Run local or unmerged fixtures | [hive.md](references/hive.md#run-against-local-or-unmerged-fixtures) |
@@ -102,8 +104,11 @@ stays the same. A local geth `go.mod` replace selects the reference build for
 3. Make a table: one row per client, with the result or the error code and data.
 4. Search for earlier decisions: merged PRs, issues, and EIPs.
 5. Derive the rule and open the spec issue or PR. For each client that differs,
-   file an issue that links it. Open a client PR when the spec already defines
-   the behavior, or after the proposal has agreement.
+   search for existing work first. Open a PR that links the spec item when the
+   fix is clear and small enough to review. File an issue when the rule or the
+   fix is uncertain. If only part is certain, open a PR for that part.
+   Your own proposal is uncertain until the spec, an EIP, or client agreement
+   supports it.
 
 **Stacked change set.** Use it when a spec change needs new reference-client behavior.
 
@@ -149,12 +154,13 @@ stays the same. A local geth `go.mod` replace selects the reference build for
 - **Client tests:** A Hive run does not replace the client's tests. Build and test affected modules and signature callers.
 - **RPC decoding:** Test the exact changed request. Passing an explicit block does not test an omitted block.
 - **Schema enforcement:** For a changed constraint, use a temporary invalid spec or fixture and confirm rejection.
-- **speccheck exclusions:** Names containing `invalid` skip parameter validation. Error responses get an error-code check instead of result validation.
+- **speccheck exclusions:** Names containing `invalid` skip parameter validation. Error responses get an error-code and `error.data` check instead of result validation.
 - **Fixture comparison:** Ordinary Hive tests compare recorded responses. For an error, `code` and `data` must match exactly; only `message` is removed before the comparison.
 - **Imported head:** Compare each client's `eth_blockNumber` with the chain head before you interpret its failures. A client that did not import the chain fails most fixtures for one cause; test it on a post-merge-only chain (see the route table).
 - **Test strength:** Prefer an exact fixture. Use `speconly` only for values the spec leaves to the client. Then add a script that compares the rest of the response with the recorded one. A schema-only check is the last choice. When a client differs on a defined value, fix the client; do not loosen the test.
 - **Validation scripts:** speccheck runs a script with the recorded response as both `expected` and `response`. Test a comparison script with a changed response, not a changed fixture.
-- **Spec-only tests:** Confirm which response the target Hive revision gives to schema validation. It must be the client response, not the recorded one.
+- **Fill:** `make fill` builds the geth that `tools/go.mod` pins and writes every registered case to `tests/`. It does not delete old files: when you rename or remove a case, delete its `.io` file. Before you fill, read [testgen.md](references/testgen.md). To fill only some methods, run `rpctestgen` with `--tests <regex>`; the regex matches the method name, not the case name. Keep a local `replace` out of the commit, and remove only drift that your fill caused.
+- **Spec CI:** Run `make build`, `make test`, `make lint`, and `make fill` from `$EXECapis`. CI fails when the fill changes `tests/`, apart from the files that the workflow excludes.
 - **Build inputs:** Run local fixtures from a clean copy of the simulator with the matching compiled spec. A leftover `tests/` directory or an edited shared Dockerfile changes later runs without a visible sign.
 - **Client images:** Record the image tag or source revision of each client with every result. An old image can show a divergence that the client already fixed. See [hive.md](references/hive.md#choose-the-client-image).
 - **Test selection:** Use `--sim.limit 'rpc-compat/<test-regex>'`. Confirm the intended fixture cases run for every selected client.

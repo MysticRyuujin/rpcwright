@@ -42,6 +42,12 @@ if [ "$(wc -l < SKILL.md)" -gt 220 ]; then
   echo "FAIL: SKILL.md is over 220 lines; move detail to references/"; fail=1
 fi
 
+if [ -f .claude-plugin/plugin.json ]; then
+  echo "FAIL: .claude-plugin/plugin.json changes the Codex skill name to rpcwright:rpcwright."
+  echo "Keep the plugin metadata in .claude-plugin/marketplace.json."
+  fail=1
+fi
+
 if [ "$fail" -eq 0 ]; then
   echo "rpcwright: all checks passed"
 else

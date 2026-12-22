@@ -48,13 +48,8 @@ rediscover them the slow way.
 
 ## Install
 
-Claude Code and Codex both read the same format — a directory with a `SKILL.md` —
-so one copy serves both. Only the directory each one scans differs:
-
-| tool | personal scope | repo scope | explicit call |
-| --- | --- | --- | --- |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/rpcwright` |
-| Codex | `~/.agents/skills/` | `.agents/skills/` | `$rpcwright`, or `/skills` |
+Claude Code and Codex can share one copy of `SKILL.md` and its references.
+Each tool scans its own skill directories.
 
 ### Claude Code plugin (no clone)
 
@@ -63,10 +58,18 @@ so one copy serves both. Only the directory each one scans differs:
 /plugin install rpcwright@rpcwright
 ```
 
-### Manual (personal skill)
+Use `/rpcwright:rpcwright` for the plugin. Claude Code prefixes the skill
+name with the plugin name.
 
-Clone once, then symlink it into the tools you use. Both follow a symlinked skill
-directory, so a single `git pull` updates every tool:
+### Manual installation
+
+| tool | personal scope | repo scope | explicit call |
+| --- | --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/rpcwright` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` | `$rpcwright` |
+
+For a personal installation, clone the repository once and link it to each tool you use.
+Run `git pull` in that checkout to update both tools.
 
 ```sh
 git clone https://github.com/MysticRyuujin/rpcwright.git
@@ -75,12 +78,30 @@ ln -s "$PWD/rpcwright" ~/.claude/skills/rpcwright   # Claude Code
 ln -s "$PWD/rpcwright" ~/.agents/skills/rpcwright   # Codex
 ```
 
-Either tool discovers the skill from its `SKILL.md` frontmatter and loads it when a
-task involves the Ethereum JSON-RPC API, execution-apis, rpctestgen/testgen,
-`.io` fixtures, `speccheck`, `openrpc.json`, or hive `rpc-compat`.
+In this repository, `AGENTS.md`, `CLAUDE.md`, and `llms.txt` link to `SKILL.md`.
+These links also let tools read the skill as project instructions.
 
-`AGENTS.md`, `CLAUDE.md`, and `llms.txt` are symlinks to `SKILL.md`, so a repo that
-vendors rpcwright at its root also picks it up as plain project instructions.
+### Select the skill in Codex
+
+Choose `rpcwright` from `/skills` or include `$rpcwright` in your prompt.
+
+```text
+$rpcwright Review the new .io fixtures for eth_call.
+```
+
+By default, [Codex CLI](https://developers.openai.com/codex/skills/) lists
+skill names and paths without descriptions. It can miss tasks that only match
+the description.
+
+For automatic selection, add this rule to the project's `AGENTS.md`.
+Use `~/.codex/AGENTS.md` to apply it across projects.
+
+```md
+Load the `rpcwright` skill for changes, reviews, and tests of Ethereum
+execution-layer JSON-RPC behavior. This includes execution-apis, Hive
+`rpc-compat`, and `.io` fixtures. Do not load the skill for routine RPC calls
+or Beacon API tasks.
+```
 
 ## Scope
 

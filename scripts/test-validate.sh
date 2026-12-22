@@ -16,6 +16,16 @@ for mirror in AGENTS.md CLAUDE.md llms.txt; do
 done
 
 bash "$test_dir/scripts/validate.sh"
+
+mkdir "$test_dir/.claude-plugin"
+printf '%s\n' '{"name":"rpcwright"}' > "$test_dir/.claude-plugin/plugin.json"
+if bash "$test_dir/scripts/validate.sh" > "$test_dir/result" 2>&1; then
+  echo "FAIL: validator accepts a plugin manifest that changes the Codex skill name"
+  exit 1
+fi
+grep -q 'rpcwright:rpcwright' "$test_dir/result"
+rm "$test_dir/.claude-plugin/plugin.json"
+
 sed '$d' "$test_dir/SKILL.md" > "$test_dir/incomplete"
 mv "$test_dir/incomplete" "$test_dir/SKILL.md"
 if bash "$test_dir/scripts/validate.sh" > "$test_dir/result" 2>&1; then

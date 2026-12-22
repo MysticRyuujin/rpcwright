@@ -110,8 +110,9 @@ Read the checkout's toolchain pins and inspect the test summary.
 ## 10b. A signature change breaks callers or misses overrides
 
 Search the whole repository for the method before editing. Update interfaces,
-implementations, callers, tests, and overrides as needed. Erigon's `rpc/contracts`
-and `rpc/mcp` are examples of internal consumers. Nethermind client variants can
+implementations, callers, tests, and overrides as needed. Some consumers
+compile after the change and then fail at run time. For the Erigon examples, see
+[clients.md](clients.md#erigon--go). Nethermind client variants can
 override `EthRpcModule` methods. Verify these paths in the target revision.
 
 ## 10c. Besu error text differs from the exception detail

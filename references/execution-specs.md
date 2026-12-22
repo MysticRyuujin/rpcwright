@@ -21,7 +21,7 @@ These commands match revision 1921418. Check `--help` in the selected revision.
 
 ```sh
 uv sync
-mkdir -p out          # the trace files go to this directory
+mkdir -p out
 uv run ethereum-spec-evm t8n --state.fork Osaka --state.chainid 1 \
   --input.alloc alloc.json --input.env env.json --input.txs txs.json \
   --trace --output.basedir out --output.result result.json --output.alloc alloc.json
@@ -56,10 +56,12 @@ the same file:
 ```
 
 - Omit `v`, `r`, and `s`. If they are present, the tool ignores `secretKey` and
-  rejects the transaction with `bad v`.
+  validates the given signature. Placeholder zeros fail with `bad v`.
 - The command can exit 0 when a transaction is rejected. Read `rejected` in
   `result.json` first. A rejected transaction has no trace file.
 - The trace is `out/trace-<index>-<hash>.jsonl`, one step on each line.
+- Use a new output directory for each run. The tool deletes the earlier results
+  and traces in the directory before it starts.
 - Run the same input on both sides of a fork. With this input, `SSTORE` succeeds
   on Osaka and runs out of gas on Amsterdam.
 

@@ -57,8 +57,8 @@ These examples identify checks to locate; they do not override current rules.
   attributes). Other namespaces follow `Modules/<Ns>/`.
 - Optional param idiom: a **nullable parameter with a default** makes it
   optional, e.g. `BlockParameter? blockParameter = null`. A non-nullable
-  `BlockParameter blockParameter` (no default) makes the param **mandatory** —
-  this is the exact shape of a real bug (see below). The block resolution
+  `BlockParameter blockParameter` (no default) makes the param **mandatory**.
+  The block resolution
   (`_blockFinder.SearchForHeader(blockParameter)`) already treats `null` as
   latest, so making the param nullable is usually the whole fix.
 - Build: `dotnet build -c release` from `src/Nethermind/Nethermind.Runner`.
@@ -113,10 +113,13 @@ for the method whose parameter declaration differs from its siblings.
 - Erigon has a near-identical copy of go-ethereum's `rpc` package
   (`rpc/json.go`), so the pointer rule for optional trailing parameters is the
   same as in geth.
-- **Internal callers:** the `EthAPI` interface has Go callers inside the
-  repository. For a signature change, update the interface (`eth_api.go`), every
-  implementation, the tests, and these callers: `rpc/contracts/direct_backend.go`,
-  `rpc/mcp/mcp.go`, and `rpc/mcp/resources.go`.
+- **Internal callers:** for a signature change, update the interface
+  (`eth_api.go`), the implementation, the tests, and
+  `rpc/contracts/direct_backend.go`. The compiler does not find these two:
+  - `rpc/mcp/` calls methods by name over JSON-RPC and builds the arguments
+    itself (`calls.go`, `resources.go`).
+  - `cmd/rpcdaemon/health/interfaces.go` declares its own small `EthAPI`. A type
+    assertion matches it, so a changed signature stops matching without an error.
 - Build: `make erigon` (hive builds it with `BUILD_TAGS=nosqlite,noboltdb,nosilkworm`).
 - hive: `clients/erigon/` has `Dockerfile`, `Dockerfile.git`, `Dockerfile.local`.
   If a source build fails on the Go version, compare the builder image with

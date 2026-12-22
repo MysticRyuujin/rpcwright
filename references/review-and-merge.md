@@ -34,7 +34,8 @@ status or a verdict:
 
 - State the verdict first. Keep the text short.
 - Write an item in another repository as `owner/repo#N`. A bare `#N` links to the
-  current repository. `repo#N` and `Client #N` do not link.
+  current repository, and so does `Client #N`, which is usually the wrong item.
+  `repo#N` does not link.
 - Write a code location as a permalink with the full commit SHA and a line
   anchor. Use the revision that you read.
 - Before you post, list bare references with
@@ -48,12 +49,12 @@ status or a verdict:
    approval.
 3. Confirm the client results against the merge-readiness rule. Use results for
    the current fixtures and record the client revisions.
-4. Search the PR body and the commit messages for closing keywords:
+4. Search the PR title, body, and commit messages for closing keywords:
 
    ```sh
-   gh pr view <N> --json body,commits \
-     --jq '.body, (.commits[] | .messageHeadline, .messageBody)' |
-     grep -niE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +([a-z0-9_.-]+/[a-z0-9_.-]+)?#[0-9]+|(close[sd]?|fix(e[sd])?|resolve[sd]?):? +https://github.com/'
+   gh pr view <N> --json title,body,commits \
+     --jq '.title, .body, (.commits[] | .messageHeadline, .messageBody)' |
+     grep -niE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +([a-z0-9_.-]+/[a-z0-9_.-]+)?(#|gh-)[0-9]+|(close[sd]?|fix(e[sd])?|resolve[sd]?):? +https://github.com/'
    ```
 
    A merge also closes items in other repositories when the person who merges has
@@ -63,7 +64,7 @@ status or a verdict:
 
 ## After a merge
 
-- Check that `main` passes CI.
+- Check that the base branch passes CI.
 - Update the PRs that depended on this one. Rebase and fill again; do not resolve
   a fixture conflict by hand.
 - Update the linked issues, and check that the merge closed only the intended
